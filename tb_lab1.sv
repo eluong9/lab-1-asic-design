@@ -1,13 +1,7 @@
-// =============================================================================
-// ASIC Design — Lab 1: Unified Self-Checking Testbench
-// Exercises all 10 RTL modules in lab1_rtl.sv sequentially.
-// =============================================================================
 `timescale 1ns/1ps
 
 module tb_lab1;
-    // -------------------------------------------------------------------------
     // Clocks
-    // -------------------------------------------------------------------------
     logic clk  = 1'b0; // 100 MHz shared clock for Section 1 DUTs
     logic wclk = 1'b0; // 100 MHz write clock for async_fifo
     logic rclk = 1'b0; // ~58.8 MHz non-harmonic read clock for async_fifo
@@ -16,9 +10,7 @@ module tb_lab1;
     always #5.0 wclk = ~wclk;
     always #8.5 rclk = ~rclk;
 
-    // -------------------------------------------------------------------------
-    // 1.1 Sequence Detector Signals & Instances
-    // -------------------------------------------------------------------------
+    // 1.1 
     logic rst_n_seq = 1'b0;
     logic seq_din = 1'b0, mealy_det, moore_det;
     logic p_din1 = 1'b0, p_det1, p_din2 = 1'b0, p_det2;
@@ -39,9 +31,7 @@ module tb_lab1;
         .clk(clk), .rst_n(rst_n_seq), .din(p_din2), .detect(p_det2)
     );
 
-    // -------------------------------------------------------------------------
-    // 1.2 MAC Unit Signals & Instances
-    // -------------------------------------------------------------------------
+    // 1.2 
     logic        rst_n_mac = 1'b0;
     logic [7:0]  mac_a = 8'd0, mac_b = 8'd0;
     logic [11:0] mac_acc, mac_pipe_acc;
@@ -54,9 +44,7 @@ module tb_lab1;
         .clk(clk), .rst_n(rst_n_mac), .a(mac_a), .b(mac_b), .acc(mac_pipe_acc)
     );
 
-    // -------------------------------------------------------------------------
-    // 1.3 Synchronous FIFO Signals & Instances
-    // -------------------------------------------------------------------------
+    // 1.3 
     localparam int SFIFO_D = 4;
     localparam int FIFO_W  = 16;
 
@@ -82,9 +70,7 @@ module tb_lab1;
         .out_valid(bf_out_valid), .out_ready(bf_out_ready), .r_data(bf_r_data)
     );
 
-    // -------------------------------------------------------------------------
-    // 1.4 Arbiter Signals & Instances
-    // -------------------------------------------------------------------------
+    // 1.4 
     localparam int ARB_N = 8;
     logic             rst_n_rr = 1'b0;
     logic [ARB_N-1:0] fp_reqs = '0, fp_grants;
@@ -100,9 +86,7 @@ module tb_lab1;
         .clk(clk), .rst_n(rst_n_rr), .reqs(rr_reqs), .grants(rr_grants), .grants_valid(rr_valid)
     );
 
-    // -------------------------------------------------------------------------
-    // 2.4 Asynchronous FIFO Signals & Instance
-    // -------------------------------------------------------------------------
+    // 2.4 
     localparam int AFIFO_D = 8;
     logic              rst_n_afifo = 1'b0;
     logic              af_in_valid = 1'b0, af_in_ready, af_out_valid, af_out_ready = 1'b0;
@@ -115,9 +99,7 @@ module tb_lab1;
         .out_valid(af_out_valid), .out_ready(af_out_ready), .r_data(af_r_data)
     );
 
-    // -------------------------------------------------------------------------
-    // Active Scoreboards (gated by each FIFO's reset)
-    // -------------------------------------------------------------------------
+    // Active Scoreboards
     always @(posedge clk) begin
         if (rst_n_sfifo) begin
             if (sf_in_valid && sf_in_ready)
@@ -163,9 +145,7 @@ module tb_lab1;
         end
     end
 
-    // -------------------------------------------------------------------------
-    // Individual Test Tasks
-    // -------------------------------------------------------------------------
+    // Individual Test 
     task automatic test_seq_detectors();
         localparam int N = 14;
         // Overlapping stream: '10010' followed immediately by '010' -> matches at idx 4, 7, 12
@@ -274,14 +254,14 @@ module tb_lab1;
         repeat (2) @(posedge clk);
         @(negedge clk) rst_n_bfifo = 1'b1;
 
-        // 1. Empty same-cycle bypass
+        // Empty same-cycle bypass
         bf_in_valid = 1'b1; bf_out_ready = 1'b1; bf_w_data = 16'hCAFE;
         #1;
         if (!bf_out_valid || !bf_in_ready || bf_r_data !== 16'hCAFE)
             $fatal(1, "FAIL [1.3.b]: Empty bypass failed");
         @(posedge clk);
 
-        // 2. Fill completely, then do full simultaneous push/pop
+        // Fill completely, then simultaneous push/pop
         for (int i = 0; i < SFIFO_D; i++) begin
             @(negedge clk);
             bf_in_valid = 1'b1; bf_out_ready = 1'b0; bf_w_data = 16'h1000 + 16'(i);
@@ -298,7 +278,7 @@ module tb_lab1;
             bf_w_data = bf_w_data + 16'd1;
         end
 
-        // 3. Randomized stress & drain
+        // Randomized stress + drain
         for (int i = 0; i < 60; i++) begin
             @(negedge clk);
             bf_in_valid  = ($urandom_range(0, 1) == 1);
@@ -327,7 +307,7 @@ module tb_lab1;
     endtask
 
     task automatic test_arbiters();
-        // 1.4.a Exhaustive 256-vector check for fixed_prio_arbiter
+        // 1.4.a 
         for (int v = 0; v < (1 << ARB_N); v++) begin
             logic [ARB_N-1:0] exp_g;
             logic             exp_v;
@@ -345,7 +325,7 @@ module tb_lab1;
         end
         $display("PASS [1.4.a] fixed_prio_arbiter (256/256 vectors)");
 
-        // 1.4.b Round-robin priority rotation, idle hold, and MSB wrap-around
+        // 1.4.b 
         rst_n_rr = 1'b0; rr_reqs = '0;
         repeat (2) @(posedge clk);
         @(negedge clk) rst_n_rr = 1'b1;
@@ -371,7 +351,7 @@ module tb_lab1;
         rst_n_afifo = 1'b1;
 
         fork
-            // Writer thread (wclk domain, strict valid/ready stability)
+            // Writer thread 
             begin
                 int sent = 0;
                 logic holding = 1'b0;
@@ -391,7 +371,7 @@ module tb_lab1;
                 @(negedge wclk) af_in_valid = 1'b0;
             end
 
-            // Reader thread (rclk domain)
+            // Reader thread 
             begin
                 int recvd = 0;
                 repeat (15) @(posedge rclk); // Force full backpressure initially
@@ -413,9 +393,7 @@ module tb_lab1;
         $display("PASS [2.4] async_fifo (%0d cross-domain transfers)", TOTAL);
     endtask
 
-    // -------------------------------------------------------------------------
     // Main Runner
-    // -------------------------------------------------------------------------
     initial begin
         $dumpfile("tb_lab1.vcd");
         $dumpvars(0, tb_lab1);
