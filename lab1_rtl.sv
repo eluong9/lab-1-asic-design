@@ -1,21 +1,4 @@
-// =============================================================================
-// ASIC Design — Lab 1: RTL & CDC
-// Consolidated RTL file containing all Section 1 & Section 2 modules:
-//   1.1.a  overlapping_seq_detector        (Mealy '10010')
-//   1.1.b  overlapping_seq_detector_moore  (Moore '10010')
-//   1.1.c  param_seq_detector              (Bonus parameterizable shift-reg)
-//   1.2.a  mac_unit                        (Single-cycle 8x8 -> 12-bit MAC)
-//   1.2.b  mac_unit_pipelined              (2-stage pipelined MAC)
-//   1.3.a  sync_fifo                       (Standard FWFT synchronous FIFO)
-//   1.3.b  sync_fifo_bypass                (Zero-latency bypass sync FIFO)
-//   1.4.a  fixed_prio_arbiter              (Fixed-priority arbiter, 0 highest)
-//   1.4.b  rr_arbiter                      (Round-robin priority-mask arbiter)
-//   2.4    async_fifo                      (Async FIFO w/ Gray ptrs & 2-FF sync)
-// =============================================================================
-
-// -----------------------------------------------------------------------------
 // 1.1.a: Overlapping Sequence Detector (Mealy) for '10010'
-// -----------------------------------------------------------------------------
 module overlapping_seq_detector (
     input  logic clk,
     input  logic rst_n,
@@ -58,9 +41,7 @@ module overlapping_seq_detector (
     end
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.1.b: Overlapping Sequence Detector (Moore) for '10010'
-// -----------------------------------------------------------------------------
+// 1.1.b: 
 module overlapping_seq_detector_moore (
     input  logic clk,
     input  logic rst_n,
@@ -99,9 +80,7 @@ module overlapping_seq_detector_moore (
     assign detect = (state == S5);
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.1.c (Bonus): Parameterizable Overlapping Sequence Detector (Shift Register)
-// -----------------------------------------------------------------------------
+// 1.1.c (Bonus)
 module param_seq_detector #(
     parameter int                 SEQ_LEN = 5,
     parameter logic [SEQ_LEN-1:0] TARGET  = 5'b10010
@@ -145,9 +124,7 @@ module param_seq_detector #(
     assign detect = (valid_cnt >= CNT_W'(SEQ_LEN - 1)) && (next_window == TARGET);
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.2.a: Single-Cycle Multiply-and-Accumulate (MAC) Unit
-// -----------------------------------------------------------------------------
+// 1.2.a
 module mac_unit (
     input  logic        clk,
     input  logic        rst_n,
