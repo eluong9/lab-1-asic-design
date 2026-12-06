@@ -1,4 +1,4 @@
-// 1.1.a: Overlapping Sequence Detector (Mealy) for '10010'
+// 1.1.a
 module overlapping_seq_detector (
     input  logic clk,
     input  logic rst_n,
@@ -142,9 +142,7 @@ module mac_unit (
     end
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.2.b: Two-Stage Pipelined Multiply-and-Accumulate (MAC) Unit
-// -----------------------------------------------------------------------------
+// 1.2.b
 module mac_unit_pipelined (
     input  logic        clk,
     input  logic        rst_n,
@@ -170,11 +168,8 @@ module mac_unit_pipelined (
     end
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.3.a: Standard Synchronous FIFO (First-Word Fall-Through)
-// Note: out_valid is an output and out_ready is an input, matching Lecture 1
-// Slide 32 and Lab 2.4 (correcting the swapped directions in 1.3.a skeleton).
-// -----------------------------------------------------------------------------
+// 1.3.a
+// out_valid is an output and out_ready is an input, lecture and Lab 2.4 (correcting the swapped directions)
 module sync_fifo #(
     parameter int FIFO_DEPTH = 32,
     parameter int DATA_W     = 16
@@ -230,9 +225,7 @@ module sync_fifo #(
     end
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.3.b: Zero-Latency Synchronous FIFO (Empty Bypass & Full Push/Pop)
-// -----------------------------------------------------------------------------
+// 1.3.b
 module sync_fifo_bypass #(
     parameter int FIFO_DEPTH = 32,
     parameter int DATA_W     = 16
@@ -287,9 +280,7 @@ module sync_fifo_bypass #(
     end
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.4.a: Fixed-Priority Arbiter (Requester 0 highest priority -> N-1 lowest)
-// -----------------------------------------------------------------------------
+// 1.4.a
 module fixed_prio_arbiter #(
     parameter int REQUESTERS = 8
 ) (
@@ -302,9 +293,7 @@ module fixed_prio_arbiter #(
     assign grants_valid = |reqs;
 endmodule
 
-// -----------------------------------------------------------------------------
-// 1.4.b: Round-Robin Arbiter (Dual Fixed-Priority Arbiters + Priority Masking)
-// -----------------------------------------------------------------------------
+// 1.4.b
 module rr_arbiter #(
     parameter int REQUESTERS = 8
 ) (
@@ -350,9 +339,7 @@ module rr_arbiter #(
     end
 endmodule
 
-// -----------------------------------------------------------------------------
-// 2.4: Asynchronous FIFO (Gray-Coded Pointers & 2-FF Synchronizers)
-// -----------------------------------------------------------------------------
+// 2.4
 module async_fifo #(
     parameter int FIFO_DEPTH = 32,
     parameter int DATA_W     = 16
@@ -391,7 +378,7 @@ module async_fifo #(
     logic full, empty;
     logic do_write, do_read;
 
-    // Write Clock Domain (wclk)
+    // wclk
     assign full            = (w_ptr_gray == (r_ptr_gray_sync2 ^ FULL_MASK));
     assign in_ready        = !full;
     assign do_write        = in_valid && in_ready;
@@ -418,7 +405,7 @@ module async_fifo #(
         end
     end
 
-    // Read Clock Domain (rclk)
+    // rclk
     assign empty           = (r_ptr_gray == w_ptr_gray_sync2);
     assign out_valid       = !empty;
     assign do_read         = out_valid && out_ready;
