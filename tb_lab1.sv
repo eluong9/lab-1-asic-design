@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 
 module tb_lab1;
-    // Clocks
     logic clk  = 1'b0; // 100 MHz shared clock for Section 1 DUTs
     logic wclk = 1'b0; // 100 MHz write clock for async_fifo
     logic rclk = 1'b0; // ~58.8 MHz non-harmonic read clock for async_fifo
