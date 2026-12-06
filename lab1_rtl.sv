@@ -32,7 +32,7 @@ module overlapping_seq_detector (
                 if (din) begin
                     next_state = S1;
                 end else begin
-                    next_state = S2; // Overlap: trailing "10"
+                    next_state = S2; // Overlap
                     detect     = 1'b1;
                 end
             end
@@ -72,7 +72,7 @@ module overlapping_seq_detector_moore (
             S2: next_state = din ? S1 : S3;
             S3: next_state = din ? S4 : S0;
             S4: next_state = din ? S1 : S5;
-            S5: next_state = din ? S1 : S3; // Overlap from trailing "10"
+            S5: next_state = din ? S1 : S3; // Overlap 
             default: next_state = S0;
         endcase
     end
@@ -132,7 +132,7 @@ module mac_unit (
     input  logic [7:0]  b,
     output logic [11:0] acc
 );
-    // Lower 12 bits of the 8x8 unsigned product (exact modulo 2^12)
+    // Lower 12 bits of the 8x8 unsigned product 
     logic [11:0] prod;
     assign prod = {4'd0, a} * {4'd0, b};
 
@@ -413,7 +413,7 @@ module async_fifo #(
     assign r_ptr_bin_next  = r_ptr_bin + {{ADDR_W{1'b0}}, do_read};
     assign r_ptr_gray_next = r_ptr_bin_next ^ (r_ptr_bin_next >> 1);
 
-    // Combinational FWFT read (safe once !empty because memory entry is stable)
+    // Combinational FWFT read 
     assign r_data          = mem[r_ptr_bin[ADDR_W-1:0]];
 
     always_ff @(posedge rclk or negedge rst_n) begin
